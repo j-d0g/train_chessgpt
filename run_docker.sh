@@ -226,7 +226,7 @@ upload_checkpoint() {
     -e HF_TOKEN="$HF_TOKEN_VAL" \
     -e HF_USERNAME="$HF_USERNAME_VAL" \
     -v $(pwd):/app \
-    chessgpt python upload_checkpoint.py "$CHECKPOINT_PATH_ARG" "$MODEL_NAME_ARG" "$@"
+    chessgpt python models/upload_checkpoint.py "$CHECKPOINT_PATH_ARG" "$MODEL_NAME_ARG" "$@"
 }
 
 # Process command line arguments

@@ -135,7 +135,7 @@ The script requires Hugging Face credentials for uploading:
 
 The configuration files are located in the `config/` directory:
 - `train_lichess.py` - Configuration for training on the lichess dataset
-- `train_stockfish.py` - Configuration for training on the stockfish dataset
+- `train_stockfish_8layer.py` - Configuration for training on the stockfish dataset (used by the `train_stockfish` subcommand; other `train_stockfish_*` variants are also available)
 - `train_chess_mac.py` - Configuration for training on Mac with MPS
 
 You can modify:

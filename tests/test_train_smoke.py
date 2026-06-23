@@ -111,6 +111,53 @@ def test_train_smoke_writes_checkpoint(synthetic_dataset):
 
 
 @pytest.mark.skipif(not os.path.exists(TRAIN_PY), reason="train.py not found")
+def test_train_cpu_default_dtype_does_not_crash(synthetic_dataset):
+    """Characterization: training on CPU with the *default* dtype is safe.
+
+    On a CPU-only host the module-level default dtype resolves to 'float16'
+    (since CUDA is unavailable). The autocast context is a nullcontext on CPU,
+    and the CUDA GradScaler auto-disables itself when CUDA is absent, so the
+    default-dtype CPU path trains cleanly without a --dtype override. This test
+    pins that behavior so a future regression (e.g. a torch upgrade that makes
+    an enabled GradScaler hard-fail on CPU) is caught.
+    """
+    dataset_name, out_dir = synthetic_dataset
+
+    cmd = [
+        sys.executable,
+        "train.py",
+        f"--dataset={dataset_name}",
+        f"--out_dir={os.path.basename(out_dir)}",
+        "--device=cpu",
+        "--compile=False",
+        # Deliberately NO --dtype override: exercise the module default on CPU.
+        "--max_iters=2",
+        "--eval_interval=2",
+        "--eval_iters=1",
+        "--log_interval=1",
+        "--always_save_checkpoint=True",
+        "--batch_size=4",
+        f"--block_size={BLOCK_SIZE}",
+        "--n_layer=2",
+        "--n_head=2",
+        "--n_embd=32",
+        "--gradient_accumulation_steps=1",
+        "--warmup_iters=1",
+        "--lr_decay_iters=2",
+    ]
+    proc = subprocess.run(
+        cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=300
+    )
+    assert proc.returncode == 0, (
+        f"train.py (CPU, default dtype) exited {proc.returncode}\n"
+        f"--- stdout ---\n{proc.stdout[-3000:]}\n"
+        f"--- stderr ---\n{proc.stderr[-3000:]}"
+    )
+    assert "saving checkpoint" in proc.stdout
+    assert os.path.exists(os.path.join(out_dir, "ckpt.pt"))
+
+
+@pytest.mark.skipif(not os.path.exists(TRAIN_PY), reason="train.py not found")
 def test_train_checkpoint_is_loadable(synthetic_dataset):
     """The written checkpoint round-trips and carries the expected config."""
     dataset_name, out_dir = synthetic_dataset
