@@ -12,7 +12,7 @@ always_save_checkpoint = False
 wandb_log = False # set to True if you want to log to wandb
 wandb_project = 'chess-gpt'
 
-dataset = 'lichess_hf_dataset'
+dataset = 'hf_dataset_lichess'
 gradient_accumulation_steps = 3
 batch_size = 32
 block_size = 512 # reduced context size for faster training

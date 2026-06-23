@@ -79,7 +79,7 @@ train_stockfish() {
   docker run --gpus all -it --rm \
     -e WANDB_API_KEY="$WANDB_KEY" \
     -v $(pwd):/app \
-    chessgpt python train.py config/train_stockfish.py "$@"
+    chessgpt python train.py config/train_stockfish_8layer.py "$@"
 }
 
 # Run the training script with Mac MPS configuration
@@ -173,7 +173,7 @@ train_distributed() {
   docker run --gpus all -it --rm \
     -e WANDB_API_KEY="$WANDB_KEY" \
     -v $(pwd):/app \
-    chessgpt torchrun --standalone --nproc_per_node=2 train.py config/train_stockfish.py "$@"
+    chessgpt torchrun --standalone --nproc_per_node=2 train.py config/train_stockfish_8layer.py "$@"
 }
 
 # Upload checkpoint to Hugging Face Hub

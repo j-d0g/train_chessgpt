@@ -9,3 +9,10 @@ __pycache__/
 *.pyc
 input.txt
 /.venv
+.venv/
+.pytest_cache/
+*.pth
+*.zip
+*.csv
+out-*/
+data/_smoketest_*/

@@ -1,0 +1,26 @@
+# Working dependency set for train_chessgpt (nanoGPT chess training).
+# Derived from the Dockerfile (FROM pytorch/pytorch:2.1.0-...) + the verified
+# Python 3.11 .venv. Versions pinned to the set that imports and trains cleanly.
+#
+# numpy is pinned <2 (1.26.x): torch 2.1.0 was built against numpy 1.x and
+# crashes at import under numpy>=2 (B-01).
+
+torch==2.1.0
+numpy==1.26.4         # must stay <2 for torch 2.1.0 (B-01)
+tiktoken==0.13.0
+wandb==0.28.0
+tqdm==4.68.3
+huggingface_hub==1.20.1
+python-dotenv==1.2.2
+datasets==5.0.0
+
+# Testing
+pytest==9.1.1
+
+# transformers: only needed for GPT.from_pretrained('gpt2'...) (model.py).
+# The currently-installed transformers (5.x) DISABLES PyTorch under torch 2.1.0
+# ("PyTorch >= 2.4 is required but found 2.1.0"), so from_pretrained is broken
+# (B-03) and is skipped in the tests. For a torch-2.1-compatible build, pin a
+# 4.x release, e.g.:
+#   transformers==4.38.2
+# (left unpinned here to avoid forcing the broken 5.x into the lockfile).
